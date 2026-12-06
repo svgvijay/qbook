@@ -26,8 +26,9 @@ end $$;
 
 grant usage on schema public, auth to anon, authenticated;
 grant execute on function auth.uid() to anon, authenticated;
--- Supabase grants table access to these roles by default; RLS policies then decide what is visible.
-alter default privileges in schema public grant all on tables to anon, authenticated;
+-- No default table grants: newer Supabase projects don't add them either, so schema.sql must grant explicitly.
+-- (Old runs of this stub added them; remove them so the tests match Supabase.)
+alter default privileges in schema public revoke all on tables from anon, authenticated;
 alter default privileges in schema public grant execute on functions to anon, authenticated;
 
 -- Three local test users.

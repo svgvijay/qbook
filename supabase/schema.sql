@@ -120,6 +120,12 @@ create policy payments_all on public.payments for all to authenticated
 create policy maintenance_all on public.maintenance_payments for all to authenticated
   using (public.is_group_member(group_id)) with check (public.is_group_member(group_id));
 
+-- Table access for signed-in users (RLS above still limits which rows they reach).
+-- Granted explicitly: newer Supabase projects no longer grant this by default.
+grant usage on schema public to authenticated;
+grant select, insert, delete on public.groups, public.group_members to authenticated;
+grant select, insert, update, delete on public.expenses, public.payments, public.maintenance_payments to authenticated;
+
 -- Only the name of a member can be edited directly; linking happens through join_group().
 revoke update on public.group_members from authenticated, anon;
 grant update (name) on public.group_members to authenticated;

@@ -68,7 +68,7 @@ reset role;
 select 'Left in g1 after delete [expect 0/0]: members=' || (select count(*) from group_members where group_id='g1')
        || ' expenses=' || (select count(*) from expenses where group_id='g1');
 set local role anon;
-select 'Signed-out visitor sees groups [expect 0]: ' || count(*) from groups;
+select pg_temp.t('Signed-out visitor reads groups [expect BLOCKED]', $q$select * from groups$q$);
 select pg_temp.t('Signed-out visitor calls join_group [expect BLOCKED]', format($q$select join_group(%L)$q$, :'code'));
 reset role;
 
