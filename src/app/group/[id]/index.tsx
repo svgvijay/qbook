@@ -4,6 +4,7 @@ import { Pressable, Share, View } from 'react-native';
 import { Button, Card, confirm, Empty, notify, Row, Screen, Segmented, T } from '@/components/ui';
 import { categoryMeta, formatDate, formatMonth, groupTypeMeta, shiftMonth, todayISO } from '@/lib/meta';
 import { formatMoney } from '@/lib/money';
+import { inviteMessage, openWhatsApp, whatsappNumber } from '@/lib/invite';
 import { computeBalances, simplifyDebts } from '@/lib/split';
 import { maintenanceKey, useGroupData, useStore } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -81,16 +82,17 @@ export default function GroupDetail() {
 function InviteCard({ group }: { group: Group }) {
   const t = useTheme();
   const joined = group.members.filter((m) => m.userId).length;
+  const pending = group.members.filter((m) => !m.userId);
+  const message = inviteMessage(group);
+
   const share = async () => {
-    const message =
-      `Join "${group.name}" on QBook to split expenses together.\n\n` +
-      `Open QBook → Join → enter code: ${group.inviteCode}`;
     try {
       await Share.share({ message });
     } catch {
-      notify('Invite code', message);
+      notify('Invite', message);
     }
   };
+
   return (
     <Card>
       <Row style={{ justifyContent: 'space-between' }}>
@@ -98,8 +100,32 @@ function InviteCard({ group }: { group: Group }) {
           <T variant="small">Invite code · {joined} of {group.members.length} joined</T>
           <T variant="title" style={{ letterSpacing: 4 }} color={t.primary}>{group.inviteCode}</T>
         </View>
-        <Button small variant="secondary" title="Share invite" onPress={share} />
       </Row>
+      <Row>
+        <Button small style={{ flex: 1 }} title="Invite on WhatsApp" onPress={() => openWhatsApp(message)} />
+        <Button small style={{ flex: 1 }} variant="secondary" title="Share invite" onPress={share} />
+      </Row>
+      {pending.length > 0 && (
+        <View style={{ gap: 8, marginTop: 4 }}>
+          <T variant="small">Not joined yet</T>
+          {pending.map((m) => (
+            <Row key={m.id} style={{ justifyContent: 'space-between' }}>
+              <View style={{ flex: 1 }}>
+                <T>{m.name}</T>
+                <T variant="small">{m.phone ?? 'No phone — add one with Edit'}</T>
+              </View>
+              {m.phone ? (
+                <Button
+                  small
+                  variant="secondary"
+                  title="WhatsApp"
+                  onPress={() => openWhatsApp(inviteMessage(group, m.name), whatsappNumber(m.phone!, group.currency))}
+                />
+              ) : null}
+            </Row>
+          ))}
+        </View>
+      )}
     </Card>
   );
 }

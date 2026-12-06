@@ -10,7 +10,7 @@ One codebase for web, iOS, and Android (Expo + React Native + TypeScript).
 - Settle up: record payments, or tap "Record" on a suggestion. Share a text summary on WhatsApp and similar apps.
 - Apartment maintenance: set a monthly amount per flat, mark each flat paid or unpaid month by month, and see collected vs. pending. The **society fund** shows total collected minus expenses.
 - **Accounts and sync**: sign in with an email code. Groups sync live between all members through Supabase.
-- **Invite by code**: friends join a group and claim the name already added for them.
+- **Invite by code or WhatsApp**: add an optional phone for each person, send them a WhatsApp invite with a join link, and they claim the name already added for them.
 - Light and dark mode.
 
 ## Run it
@@ -40,5 +40,5 @@ src/components/ui.tsx     shared UI components
 ```
 
 ## Next steps
-- Offline queue for saving changes made without a connection. Invite by link. Receipt photos. UPI "pay now" deep links. Recurring bills. CSV/PDF export.
+- Offline queue for saving changes made without a connection. Receipt photos. UPI "pay now" deep links. Recurring bills. CSV/PDF export.
 - Store builds: `npx eas-cli@latest build -p android|ios`.

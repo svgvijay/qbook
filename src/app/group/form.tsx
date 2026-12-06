@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button, Card, Chip, confirm, Field, notify, Row, Screen, T, Wrap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { cleanPhone } from '@/lib/invite';
 import { GROUP_TYPES } from '@/lib/meta';
 import { CURRENCIES, minorToInput, parseMoney } from '@/lib/money';
 import { uid, useStore } from '@/lib/store';
@@ -26,6 +27,7 @@ export default function GroupForm() {
     existing?.members ?? [{ id: uid(), name: displayName, userId }],
   );
   const [newMember, setNewMember] = useState('');
+  const [newPhone, setNewPhone] = useState('');
   const [maintText, setMaintText] = useState(
     existing?.maintenanceAmount ? minorToInput(existing.maintenanceAmount) : '',
   );
@@ -39,6 +41,7 @@ export default function GroupForm() {
     name: !name.trim() ? 'Give the group a name' : undefined,
     members: members.length < minMembers ? `Add at least ${minMembers} ${isApartment ? 'flat' : 'people'}` : undefined,
     maint: maintenance === null ? 'Enter a valid amount' : undefined,
+    phone: members.some((m) => cleanPhone(m.phone ?? '') === undefined) ? 'Fix the phone numbers marked in red' : undefined,
   };
   const hasErrors = Object.values(errors).some(Boolean);
 
@@ -49,8 +52,14 @@ export default function GroupForm() {
       notify('Already added', `${n} is already in this group.`);
       return;
     }
-    setMembers([...members, { id: uid(), name: n }]);
+    const phone = cleanPhone(newPhone);
+    if (phone === undefined) {
+      notify('Check the phone number', 'Use digits only, with the country code, e.g. +91 98765 43210.');
+      return;
+    }
+    setMembers([...members, { id: uid(), name: n, phone }]);
     setNewMember('');
+    setNewPhone('');
   };
 
   const removeMember = (m: Member) => {
@@ -76,7 +85,7 @@ export default function GroupForm() {
   const save = () => {
     setSubmitted(true);
     if (hasErrors) return;
-    const cleaned = members.map((m) => ({ ...m, name: m.name.trim() || 'Unnamed' }));
+    const cleaned = members.map((m) => ({ ...m, name: m.name.trim() || 'Unnamed', phone: cleanPhone(m.phone ?? '') ?? null }));
     const id = existing?.id ?? uid();
     saveGroup({
       id,
@@ -154,12 +163,25 @@ export default function GroupForm() {
         {members.length === 0 && (
           <T variant="muted">{isApartment ? 'Add each flat, e.g. "A-101 Ravi".' : 'Add yourself first, then your friends.'}</T>
         )}
+        {members.length > 0 && (
+          <T variant="small">Phone is optional — it lets you invite them on WhatsApp.</T>
+        )}
         {members.map((m, i) => (
           <Row key={m.id}>
             <View style={{ flex: 1 }}>
               <Field
                 value={m.name}
                 onChangeText={(v) => setMembers(members.map((x, j) => (j === i ? { ...x, name: v } : x)))}
+              />
+            </View>
+            <View style={{ flex: 1 }}>
+              <Field
+                placeholder="Phone"
+                keyboardType="phone-pad"
+                autoComplete="tel"
+                value={m.phone ?? ''}
+                onChangeText={(v) => setMembers(members.map((x, j) => (j === i ? { ...x, phone: v } : x)))}
+                error={submitted && cleanPhone(m.phone ?? '') === undefined ? 'Invalid' : undefined}
               />
             </View>
             {m.userId ? (
@@ -181,9 +203,20 @@ export default function GroupForm() {
               submitBehavior="submit"
             />
           </View>
+          <View style={{ flex: 1 }}>
+            <Field
+              placeholder="Phone (optional)"
+              keyboardType="phone-pad"
+              autoComplete="tel"
+              value={newPhone}
+              onChangeText={setNewPhone}
+              onSubmitEditing={addMember}
+            />
+          </View>
           <Button small title="Add" variant="secondary" onPress={addMember} disabled={!newMember.trim()} />
         </Row>
         {submitted && errors.members ? <T variant="small" color={t.negative}>{errors.members}</T> : null}
+        {submitted && errors.phone ? <T variant="small" color={t.negative}>{errors.phone}</T> : null}
       </Card>
 
       <Button title={existing ? 'Save changes' : 'Create group'} onPress={save} />

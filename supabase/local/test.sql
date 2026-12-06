@@ -37,6 +37,8 @@ select pg_temp.t('B joins as Bob', format($q$select join_group(%L, 'm2')$q$, :'c
 select 'B sees groups after joining [expect 1]: ' || count(*) from groups;
 select pg_temp.t('B adds expense', $q$insert into expenses (id,group_id,title,amount,paid_by,split,date) values ('e2','g1','Cab',3000,'m2','{"mode":"equal","values":{"m1":1,"m2":1}}','2026-11-02')$q$);
 select pg_temp.t('B renames Cara', $q$update group_members set name='Cara K' where id='m3'$q$);
+select pg_temp.t('B adds Cara''s phone', $q$update group_members set phone='+919876543210' where id='m3'$q$);
+select pg_temp.t('B sets a junk phone [expect BLOCKED]', $q$update group_members set phone='call me' where id='m3'$q$);
 select pg_temp.t('B links Cara to another account [expect BLOCKED]', $q$update group_members set user_id='cccccccc-0000-0000-0000-000000000000' where id='m3'$q$);
 select pg_temp.t('B removes Asha (joined) [expect 0 rows]', $q$delete from group_members where id='m1'$q$);
 select pg_temp.t('B deletes the group [expect 0 rows]', $q$delete from groups where id='g1'$q$);

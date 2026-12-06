@@ -1,6 +1,8 @@
 import { Stack, useRouter } from 'expo-router';
+import { useEffect } from 'react';
 import { Pressable, View } from 'react-native';
 import { Button, Card, Empty, Row, Screen, T } from '@/components/ui';
+import { takePendingInvite } from '@/lib/invite';
 import { GROUP_TYPES, groupTypeMeta } from '@/lib/meta';
 import { formatMoney } from '@/lib/money';
 import { computeBalances, simplifyDebts } from '@/lib/split';
@@ -12,6 +14,12 @@ export default function Home() {
   const { data } = useStore();
   const router = useRouter();
   const t = useTheme();
+
+  // Opened a join link while signed out: carry on to the join screen now.
+  useEffect(() => {
+    const code = takePendingInvite();
+    if (code) router.push({ pathname: '/join', params: { code } });
+  }, [router]);
 
   const newGroup = (type?: GroupType) =>
     router.push(type ? { pathname: '/group/form', params: { type } } : '/group/form');

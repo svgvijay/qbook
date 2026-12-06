@@ -26,6 +26,7 @@ create table public.group_members (
   id         text primary key,
   group_id   text not null references public.groups (id) on delete cascade,
   name       text not null check (char_length(name) between 1 and 100),
+  phone      text check (phone ~ '^\+?[0-9]{6,15}$'),
   user_id    uuid references auth.users (id) on delete set null,
   created_at timestamptz not null default now(),
   unique (group_id, id),
@@ -126,9 +127,9 @@ grant usage on schema public to authenticated;
 grant select, insert, delete on public.groups, public.group_members to authenticated;
 grant select, insert, update, delete on public.expenses, public.payments, public.maintenance_payments to authenticated;
 
--- Only the name of a member can be edited directly; linking happens through join_group().
+-- Only the name and phone of a member can be edited directly; linking happens through join_group().
 revoke update on public.group_members from authenticated, anon;
-grant update (name) on public.group_members to authenticated;
+grant update (name, phone) on public.group_members to authenticated;
 -- Invite codes and owners are fixed.
 revoke update on public.groups from authenticated, anon;
 grant update (name, type, currency, maintenance_amount) on public.groups to authenticated;

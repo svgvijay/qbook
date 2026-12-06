@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { Button, Card, Chip, Field, Screen, T, Wrap } from '@/components/ui';
 import { useAuth } from '@/lib/auth';
+import { takePendingInvite } from '@/lib/invite';
 import { groupTypeMeta } from '@/lib/meta';
 import { useStore, type InvitePreview } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -15,7 +16,10 @@ export default function Join() {
   const t = useTheme();
   const { displayName } = useAuth();
   const { previewInvite, joinGroup } = useStore();
-  const [code, setCode] = useState((params.code ?? '').toUpperCase());
+  const [code, setCode] = useState(() => {
+    takePendingInvite(); // already here, so home shouldn't open this screen again
+    return (params.code ?? '').toUpperCase();
+  });
   const [preview, setPreview] = useState<InvitePreview | null>(null);
   const [choice, setChoice] = useState<string>(NEW);
   const [busy, setBusy] = useState(false);

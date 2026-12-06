@@ -3,6 +3,8 @@ export type GroupType = 'trip' | 'bills' | 'apartment' | 'other';
 export interface Member {
   id: string;
   name: string;
+  /** Optional, digits with an optional leading + (e.g. +919876543210). Used for WhatsApp invites. */
+  phone?: string | null;
   /** Set once this person has joined the group with their own account. */
   userId?: string | null;
 }

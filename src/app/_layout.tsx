@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { ActivityIndicator, View } from 'react-native';
 import { AuthProvider, useAuth } from '@/lib/auth';
+import '@/lib/invite'; // remembers a join link's code before sign-in redirects away
 import { StoreProvider } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 

@@ -95,7 +95,7 @@ async function fetchAll(): Promise<AppData> {
           maintenanceAmount: g.maintenance_amount ?? undefined,
           members: members
             .filter((m) => m.group_id === g.id)
-            .map((m) => ({ id: m.id, name: m.name, userId: m.user_id })),
+            .map((m) => ({ id: m.id, name: m.name, phone: m.phone ?? null, userId: m.user_id })),
         }),
       )
       .sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
@@ -249,14 +249,14 @@ export function StoreProvider({ userId, children }: { userId: string | null; chi
             if (added.length) {
               await must(
                 supabase.from('group_members').insert(
-                  added.map((m) => ({ id: m.id, group_id: group.id, name: m.name, user_id: m.userId ?? null })),
+                  added.map((m) => ({ id: m.id, group_id: group.id, name: m.name, phone: m.phone || null, user_id: m.userId ?? null })),
                 ),
               );
             }
             for (const m of group.members) {
               const old = before.get(m.id);
-              if (old && old.name !== m.name) {
-                await must(supabase.from('group_members').update({ name: m.name }).eq('id', m.id));
+              if (old && (old.name !== m.name || (old.phone || null) !== (m.phone || null))) {
+                await must(supabase.from('group_members').update({ name: m.name, phone: m.phone || null }).eq('id', m.id));
               }
             }
           },
